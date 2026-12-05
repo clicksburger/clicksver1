@@ -18,6 +18,10 @@ export const checkoutSchema = z
      * es opcional y admite "Salón". El servidor exige sesión de admin o cajero.
      */
     mostrador: z.boolean().optional(),
+    /** Solo mostrador: por dónde llegó el pedido (en el local o por WhatsApp). */
+    canal: z.enum(["mostrador", "whatsapp"]).optional(),
+    /** Solo mostrador: ya se preparó y entregó fuera del sistema; se registra la venta. */
+    yaEntregado: z.boolean().optional(),
     expectedTotal: z.number().finite().min(0),
     /** Envío que vio el cliente (null = a confirmar). El servidor lo recalcula y compara. */
     expectedEnvio: z.number().finite().min(0).nullable().optional(),
@@ -55,6 +59,12 @@ export const checkoutSchema = z
         code: "custom",
         path: ["telefono"],
         message: "Ingresá un teléfono válido.",
+      });
+    if (!value.mostrador && (value.canal || value.yaEntregado))
+      context.addIssue({
+        code: "custom",
+        path: ["canal"],
+        message: "Solo la caja puede indicar el canal del pedido.",
       });
     if (value.tipo === "salon" && !value.mostrador)
       context.addIssue({

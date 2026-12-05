@@ -1,0 +1,423 @@
+/* Stock: misma identidad del panel (carbón, crema y amarillo), números grandes
+   y botones cómodos para el dedo en celular y tablet. */
+.stk-board {
+  --stk-ok: var(--color-success);
+  --stk-bajo: var(--color-primary);
+  --stk-sin: var(--color-danger);
+}
+.stk-estado {
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  border: 1px solid var(--color-border);
+}
+.stk-estado.is-on {
+  color: var(--stk-ok);
+}
+.stk-estado.is-off {
+  color: var(--color-primary);
+}
+
+.stk-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+}
+.stk-card {
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: var(--color-surface);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: 5px solid var(--stk-ok);
+}
+.stk-card.is-bajo {
+  border-top-color: var(--stk-bajo);
+}
+.stk-card.is-sin_stock {
+  border-top-color: var(--stk-sin);
+}
+.stk-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stk-card h3 {
+  font-size: 20px;
+  font-weight: 900;
+}
+.stk-nivel {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--color-surface-3);
+  color: var(--stk-ok);
+}
+.stk-nivel.is-bajo {
+  color: #131e24;
+  background: var(--stk-bajo);
+}
+.stk-nivel.is-sin_stock {
+  color: #fff;
+  background: var(--stk-sin);
+}
+.stk-disponible {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stk-disponible b {
+  font-family: var(--font-anton), Impact, sans-serif;
+  font-size: clamp(40px, 5vw, 56px);
+  line-height: 1;
+  color: var(--color-primary);
+  font-weight: 400;
+}
+.stk-card.is-sin_stock .stk-disponible b {
+  color: var(--stk-sin);
+}
+.stk-disponible span {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+.stk-detalle {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  font-size: 13px;
+}
+.stk-detalle dt {
+  color: var(--color-muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.stk-detalle dd {
+  font-weight: 800;
+}
+.stk-aviso {
+  font-size: 12px;
+  color: var(--color-primary);
+}
+
+.stk-acciones {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.stk-acciones button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 64px;
+  border-radius: 14px;
+  background: var(--color-primary);
+  color: #131e24;
+  font-weight: 900;
+  font-size: 17px;
+  box-shadow: 0 4px 0 #ba8811;
+  transition: transform 0.15s ease;
+}
+.stk-acciones button:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #ba8811;
+}
+
+.stk-banner {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  border: 1px solid var(--color-primary);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.stk-ok {
+  border-radius: 12px;
+  border: 1px solid var(--color-success);
+  color: var(--color-success);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+.stk-error {
+  color: var(--color-danger);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.stk-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 980px;
+}
+.stk-intro {
+  font-size: 15px;
+  line-height: 1.5;
+}
+.stk-campos {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
+.stk-campos-2 {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.stk-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.stk-campo input,
+.stk-campo select {
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  padding: 0 12px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text);
+  width: 100%;
+}
+.stk-campo input:focus,
+.stk-campo select:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+.stk-campo input.is-invalid {
+  border-color: var(--color-danger);
+}
+.stk-campo-fila {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.stk-campo-fila select {
+  width: auto;
+  font-size: 15px;
+}
+.stk-unidad {
+  font-size: 14px;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.stk-campo-ayuda {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.stk-campo-error {
+  font-size: 12px;
+  color: var(--color-danger);
+}
+.stk-submit {
+  align-self: flex-start;
+  min-height: 56px;
+  min-width: 240px;
+  justify-content: center;
+}
+
+.stk-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stk-chips legend {
+  width: 100%;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.stk-chips button {
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  font-weight: 800;
+  background: var(--color-surface);
+}
+.stk-chips button[aria-pressed="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #131e24;
+}
+
+.stk-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.stk-tabla th,
+.stk-tabla td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+.stk-tabla th {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.stk-conflicto {
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.stk-conflicto legend {
+  font-weight: 900;
+  padding: 0 6px;
+}
+.stk-conflicto label {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 15px;
+  min-height: 44px;
+}
+.stk-conflicto input {
+  margin-top: 4px;
+  width: 20px;
+  height: 20px;
+}
+
+.stk-historial {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.stk-historial li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  background: var(--color-surface);
+  font-size: 14px;
+}
+.stk-historial li.is-ingreso,
+.stk-historial li.is-devolucion {
+  border-left-color: var(--color-success);
+}
+.stk-historial li.is-merma {
+  border-left-color: var(--color-danger);
+}
+.stk-historial li.is-conteo {
+  border-left-color: var(--color-primary);
+}
+.stk-pedido {
+  margin-left: 8px;
+  border-radius: 999px;
+  background: var(--color-surface-3);
+  padding: 1px 8px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.stk-recetas h2 {
+  font-size: 18px;
+  font-weight: 900;
+  margin-bottom: 6px;
+}
+.stk-recetas ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stk-receta-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  font-weight: 800;
+  text-align: left;
+}
+.stk-receta-nombre {
+  flex: 1;
+}
+.stk-editor,
+.stk-ajuste {
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--color-surface);
+}
+.stk-ajuste h3 {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.stk-contador {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--color-surface-3);
+}
+.stk-contador:disabled {
+  opacity: 0.4;
+}
+li.stk-receta-fila {
+  justify-content: space-between;
+}
+
+/* Caja: aviso de stock en la tarjeta del pedido. */
+.stk-order-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 900;
+  background: var(--color-primary);
+  color: #131e24;
+}
+
+@media (max-width: 700px) {
+  .stk-detalle {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stk-submit {
+    width: 100%;
+  }
+  .stk-historial li {
+    flex-direction: column;
+  }
+  .stk-historial li .text-right {
+    text-align: left;
+  }
+}

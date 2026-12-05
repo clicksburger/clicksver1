@@ -43,6 +43,11 @@ export interface CheckoutAttempt {
 const normalizarDireccion = (value: string) => value.trim().replace(/\s+/g, " ");
 
 type TipoEntrega = "takeaway" | "delivery" | "salon";
+type CanalMostrador = "mostrador" | "whatsapp";
+const CANALES: { value: CanalMostrador; label: string }[] = [
+  { value: "mostrador", label: "En el local" },
+  { value: "whatsapp", label: "WhatsApp" },
+];
 const ENTREGAS_ONLINE: { value: TipoEntrega; label: string }[] = [
   { value: "takeaway", label: "Lo retiro personalmente" },
   { value: "delivery", label: "Necesito que me lo envíen" },
@@ -239,6 +244,9 @@ export function CheckoutForm({
       })
     : null;
   const [tipo, setTipo] = useState<TipoEntrega>(previous?.tipo ?? "takeaway");
+  // Solo mostrador: canal del pedido y si ya se entregó fuera del sistema.
+  const [canal, setCanal] = useState<CanalMostrador>("mostrador");
+  const [yaEntregado, setYaEntregado] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Receipt | null>(attempt.receipt ?? null);
@@ -345,7 +353,13 @@ export function CheckoutForm({
           expectedTotal: total,
           expectedEnvio: tipo === "delivery" ? (cotizacion?.costo ?? null) : undefined,
           requestId: requestId.current,
-          ...(mostrador ? { mostrador: true } : {}),
+          ...(mostrador
+            ? {
+                mostrador: true,
+                canal,
+                ...(yaEntregado ? { yaEntregado: true } : {}),
+              }
+            : {}),
           nombre: form.get("nombre"),
           telefono: form.get("telefono"),
           tipo,
@@ -413,10 +427,21 @@ export function CheckoutForm({
     return (
       <div className="flex flex-col items-center gap-4 py-3 text-center" role="status">
         <CheckCircle2 size={42} className="text-primary" />
-        <h3 className="text-xl font-bold">Pedido #{receipt.num} cargado</h3>
+        <h3 className="text-xl font-bold">
+          {yaEntregado ? `Venta #${receipt.num} registrada` : `Pedido #${receipt.num} cargado`}
+        </h3>
         <p className="text-sm leading-relaxed text-muted">
-          Ya está en <strong className="text-text">Entrantes</strong> de la caja. Confirmalo ahí
-          para mandarlo a cocina. No se envió nada por WhatsApp.
+          {yaEntregado ? (
+            <>
+              Quedó como <strong className="text-text">entregado</strong>: cuenta como venta y
+              descuenta stock, sin pasar por cocina. No se envió nada por WhatsApp.
+            </>
+          ) : (
+            <>
+              Ya está en <strong className="text-text">Entrantes</strong> de la caja. Confirmalo ahí
+              para mandarlo a cocina. No se envió nada por WhatsApp.
+            </>
+          )}
         </p>
         <p className="font-display text-2xl text-primary">{formatPrecio(receipt.total)}</p>
         {receipt.costoEnvio != null && receipt.costoEnvio > 0 && (
@@ -523,6 +548,41 @@ export function CheckoutForm({
         </p>
       )}
       <fieldset disabled={loading || locked} className="flex flex-col gap-5 disabled:opacity-75">
+        {mostrador && (
+          <div className="flex flex-col gap-3 rounded-xl border border-border p-3">
+            <p className="text-sm font-bold">¿Por dónde llegó el pedido?</p>
+            <div className="grid grid-cols-2 gap-2">
+              {CANALES.map((option) => (
+                <label
+                  key={option.value}
+                  className={`cursor-pointer rounded-lg border px-2 py-2 text-center text-sm font-bold ${canal === option.value ? "border-primary bg-primary text-bg" : "border-border"}`}
+                >
+                  <input
+                    type="radio"
+                    name="canal"
+                    value={option.value}
+                    checked={canal === option.value}
+                    onChange={() => setCanal(option.value)}
+                    className="sr-only"
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </div>
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={yaEntregado}
+                onChange={(event) => setYaEntregado(event.target.checked)}
+                className="mt-1"
+              />
+              <span>
+                <b>Ya se preparó y entregó</b> fuera del sistema: registrar solo la venta (no va a
+                cocina).
+              </span>
+            </label>
+          </div>
+        )}
         <label className="flex flex-col gap-2 text-sm font-bold">
           {mostrador ? "Nombre del cliente *" : "Nombre y apellido *"}
           <input
@@ -762,7 +822,9 @@ export function CheckoutForm({
               : mostrador
                 ? locked
                   ? "Reintentar carga"
-                  : "Cargar pedido en caja"
+                  : yaEntregado
+                    ? "Registrar venta entregada"
+                    : "Cargar pedido en caja"
                 : locked
                   ? "Reintentar y abrir WhatsApp"
                   : "Confirmar y pedir por WhatsApp"}

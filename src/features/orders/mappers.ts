@@ -1,6 +1,6 @@
 import type { Database } from "@/types/db.types";
 import type { EstadoPedido } from "@/constants/order-states";
-import type { Pedido, PedidoItem, TipoPedido } from "@/types/domain";
+import type { OrigenPedido, Pedido, PedidoItem, TipoPedido } from "@/types/domain";
 import { readCheckout } from "./checkout";
 
 export type PedidoRow = Database["public"]["Tables"]["pedidos"]["Row"];
@@ -23,5 +23,7 @@ export function mapPedido(row: PedidoRow): Pedido {
     creadoEn: row.creado_en,
     costoEnvio: row.costo_envio == null ? null : Number(row.costo_envio),
     checkout: readCheckout(Array.isArray(row.items) ? (row.items as unknown as PedidoItem[]) : []),
+    // "?? 'web'": si la migración 0027 todavía no se aplicó, la columna no viene.
+    origen: ((row.origen as OrigenPedido | undefined) ?? "web") as OrigenPedido,
   };
 }

@@ -13,13 +13,21 @@ const TIPO_LABEL: Record<string, string> = {
   takeaway: "Take away",
 };
 
+const ORIGEN_LABEL: Partial<Record<Pedido["origen"], string>> = {
+  mostrador: "En el local",
+  whatsapp: "WhatsApp",
+};
+
 export function OrderCard({
   pedido,
   printHref,
+  aviso,
   children,
 }: {
   pedido: Pedido;
   printHref?: string;
+  /** Aviso arriba de las acciones (ej. stock pendiente de revisar). */
+  aviso?: React.ReactNode;
   children?: React.ReactNode;
 }) {
   return (
@@ -33,7 +41,10 @@ export function OrderCard({
             #{pedido.num}
           </span>
           {pedido.nombre && <p className="ops-order-name text-text">{pedido.nombre}</p>}
-          <p className="text-xs text-muted">{TIPO_LABEL[pedido.tipo] ?? pedido.tipo}</p>
+          <p className="text-xs text-muted">
+            {TIPO_LABEL[pedido.tipo] ?? pedido.tipo}
+            {ORIGEN_LABEL[pedido.origen] && ` · ${ORIGEN_LABEL[pedido.origen]}`}
+          </p>
         </div>
         <div className="flex flex-col items-end gap-1">
           <div className="flex items-center gap-2">
@@ -84,6 +95,7 @@ export function OrderCard({
         </span>
       </div>
 
+      {aviso}
       {children && (
         <div className="ops-order-actions flex flex-wrap border-t border-border pt-3">
           {children}

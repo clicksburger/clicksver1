@@ -18,6 +18,7 @@ import {
   Maximize,
   Minimize,
   type LucideIcon,
+  Boxes,
 } from "lucide-react";
 import { Badge } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -110,6 +111,7 @@ export function StaffShell({
       { href: routes.caja(slug), label: "Caja", icon: Wallet, roles: ACCESO_SECCION.caja },
       { href: routes.cierre(slug), label: "Cierre", icon: Receipt, roles: ACCESO_SECCION.cierre },
       { href: routes.cocina(slug), label: "Cocina", icon: ChefHat, roles: ACCESO_SECCION.cocina },
+      { href: routes.stock(slug), label: "Stock", icon: Boxes, roles: ACCESO_SECCION.stock },
       {
         href: routes.settings(slug),
         label: "Configuración",

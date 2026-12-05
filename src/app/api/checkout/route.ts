@@ -25,6 +25,7 @@ import { cotizarEnvio } from "@/features/envios/cotizar.server";
 import { totalProductos } from "@/features/envios/tarifas";
 import type { CheckoutDetails, CotizacionEnvio, PedidoItem } from "@/types/domain";
 import type { Json } from "@/types/db.types";
+import { mensajeStock } from "@/features/stock/stock";
 
 export const runtime = "nodejs";
 
@@ -210,17 +211,34 @@ export async function POST(request: Request) {
         .maybeSingle();
       if (lastError) throw lastError;
       const num = (last?.num ?? 0) + 1;
+      const ahora = new Date().toISOString();
       const { error } = await db.from("pedidos").insert({
         id: input.requestId,
         tenant_id: tenant.id,
         num,
         nombre: input.nombre,
         tipo: input.tipo,
-        estado: "nuevo",
+        // Venta ya entregada fuera del sistema: entra cerrada, sin pasar por cocina.
+        estado: input.mostrador && input.yaEntregado ? "entregado" : "nuevo",
+        ...(input.mostrador && input.yaEntregado
+          ? { hora_confirmado: ahora, hora_entregado: ahora }
+          : {}),
+        origen: input.mostrador ? (input.canal ?? "mostrador") : "web",
         items: items as unknown as Json,
         costo_envio: costoEnvio,
       });
       if (!error) return responseFor(num, input.nombre, input.tipo, items, checkout, costoEnvio);
+      // El stock se controla en la base, en la misma transacción que el pedido.
+      if (error.message?.includes("STOCK_INSUFICIENTE"))
+        return NextResponse.json(
+          {
+            error: input.mostrador
+              ? mensajeStock(error.message)
+              : "Ahora no nos alcanza el stock para preparar este pedido completo. Probá con menos unidades u otra opción, o escribinos por WhatsApp.",
+            sinStock: true,
+          },
+          { status: 409 },
+        );
       if (error.code !== "23505") throw error;
       const duplicate = await findExisting();
       if (duplicate) return duplicate;

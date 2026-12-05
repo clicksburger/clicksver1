@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const STAFF_RE = /^\/t\/([^/]+)\/(caja|cocina|dashboard|settings)(\/|$)/;
+const STAFF_RE = /^\/t\/([^/]+)\/(caja|cocina|dashboard|settings|stock)(\/|$)/;
 
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next({ request: req });
@@ -59,5 +59,6 @@ export const config = {
     "/t/:slug/cocina/:path*",
     "/t/:slug/dashboard/:path*",
     "/t/:slug/settings/:path*",
+    "/t/:slug/stock/:path*",
   ],
 };

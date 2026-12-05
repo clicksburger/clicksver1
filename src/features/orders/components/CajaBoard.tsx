@@ -16,6 +16,7 @@ import {
   CheckCircle2,
   RotateCcw,
   Trash2,
+  Boxes,
 } from "lucide-react";
 import { Tabs, Button, Modal } from "@/components/ui";
 import { routes } from "@/constants/routes";
@@ -27,6 +28,9 @@ import { OrderEditModal } from "./OrderEditModal";
 import { getTurnoAbierto } from "@/features/caja/services/caja.client";
 import { ventasDelTurno } from "@/features/caja/turno-report";
 import type { Pedido } from "@/types/domain";
+import { useStockPedidos } from "@/features/stock/hooks/useStockPedidos";
+import { ResolverStock } from "@/features/stock/components/ResolverStock";
+import { necesitaRevision } from "@/features/stock/stock";
 
 type TabKey = "entrantes" | "preparacion" | "listos" | "entregados" | "rechazados";
 const TABS: TabKey[] = ["entrantes", "preparacion", "listos", "entregados", "rechazados"];
@@ -143,6 +147,12 @@ export function CajaBoard({
   const [tab, setTab] = useState<TabKey>("entrantes");
   const [editando, setEditando] = useState<Pedido | null>(null);
   const [rechazando, setRechazando] = useState<Pedido | null>(null);
+  const [stockDe, setStockDe] = useState<Pedido | null>(null);
+  // Stock por pedido (lo calcula la base). Solo los pedidos que se ven en la caja.
+  const stockPorPedido = useStockPedidos(
+    tenantId,
+    pedidos.map((p) => p.id),
+  );
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const actionLock = useRef(false);
@@ -280,7 +290,22 @@ export function CajaBoard({
       ) : (
         <fieldset disabled={busy} className="ops-grid" aria-label="Pedidos de la sección">
           {visibles.map((p) => (
-            <OrderCard key={p.id} pedido={p} printHref={routes.ticket(slug, p.num)}>
+            <OrderCard
+              key={p.id}
+              pedido={p}
+              printHref={routes.ticket(slug, p.num)}
+              aviso={
+                necesitaRevision(stockPorPedido[p.id]) ? (
+                  <button
+                    type="button"
+                    className="stk-order-flag mt-2 self-start"
+                    onClick={() => setStockDe(p)}
+                  >
+                    <Boxes className="h-3.5 w-3.5" aria-hidden /> Stock pendiente de revisar
+                  </button>
+                ) : null
+              }
+            >
               {p.estado === "nuevo" && (
                 <>
                   {botonEditar(p)}
@@ -338,6 +363,11 @@ export function CajaBoard({
         }}
       />
 
+      <ResolverStock
+        pedido={stockDe}
+        stock={stockDe ? stockPorPedido[stockDe.id] : undefined}
+        onClose={() => setStockDe(null)}
+      />
       <OrderEditModal
         pedido={editando}
         onClose={() => setEditando(null)}

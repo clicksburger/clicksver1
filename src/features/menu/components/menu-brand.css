@@ -1944,3 +1944,28 @@ html:has(.clicks-menu) {
     transform: none;
   }
 }
+
+/* Personajes de Clicks en el hero: caminan sobre el borde de la foto. */
+.cm-hero-duo {
+  position: absolute;
+  z-index: 1;
+  bottom: -6px;
+  left: 41%;
+  width: clamp(150px, 15vw, 220px);
+}
+@media (max-width: 700px) {
+  .cm-hero-duo {
+    left: auto;
+    right: 14px;
+    bottom: 54px;
+    width: 104px;
+  }
+}
+.cm-footer-duo {
+  margin-left: auto;
+}
+@media (max-width: 700px) {
+  .cm-footer-duo {
+    display: none;
+  }
+}

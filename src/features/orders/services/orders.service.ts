@@ -1,7 +1,8 @@
 import { createSupabaseBrowserClient } from "@/services/supabase/client";
 import { mapPedido } from "../mappers";
-import type { Database, Json } from "@/types/db.types";
-import type { Pedido, PedidoItem, TipoPedido } from "@/types/domain";
+import type { Database } from "@/types/db.types";
+import type { Pedido } from "@/types/domain";
+import { esErrorDeStock, mensajeStock } from "@/features/stock/stock";
 
 type PedidoUpdate = Database["public"]["Tables"]["pedidos"]["Update"];
 
@@ -13,31 +14,8 @@ type PedidoUpdate = Database["public"]["Tables"]["pedidos"]["Update"];
  */
 const VENTANA_ENTREGADOS_HORAS = 24;
 
-// ── Público: crear pedido (cliente anónimo) ─────────────────
-export interface NuevoPedidoInput {
-  tenantId: string;
-  nombre: string | null;
-  tipo: TipoPedido;
-  items: PedidoItem[];
-}
-
-export async function createPedido(input: NuevoPedidoInput): Promise<number> {
-  const supabase = createSupabaseBrowserClient();
-
-  // Creación atómica: la función serializa la numeración por tenant (advisory
-  // lock) e inserta en una sola transacción. Sin race entre número e insert.
-  const { data: num, error } = await supabase.rpc("crear_pedido", {
-    p_tenant_id: input.tenantId,
-    p_tipo: input.tipo,
-    p_nombre: input.nombre,
-    p_items: input.items as unknown as Json,
-  });
-  if (error || num == null) {
-    throw new Error(error?.message ?? "No se pudo crear el pedido");
-  }
-
-  return num;
-}
+// Los pedidos públicos entran solo por /api/checkout (validación en servidor).
+// La RPC crear_pedido quedó cerrada para visitantes en la migración 0027.
 
 // ── Staff: leer / actualizar (requiere membership) ──
 // Rechazar es un cambio de estado (updatePedido), nunca un DELETE.
@@ -58,7 +36,10 @@ export async function fetchPedidos(tenantId: string): Promise<Pedido[]> {
 export async function updatePedido(id: string, patch: PedidoUpdate): Promise<void> {
   const supabase = createSupabaseBrowserClient();
   const { error } = await supabase.from("pedidos").update(patch).eq("id", id);
-  if (error) throw new Error(error.message);
+  // El stock se controla en la base: si un cambio no entra (ej. restaurar sin
+  // stock), el error llega acá y se muestra sin el código técnico.
+  if (error)
+    throw new Error(esErrorDeStock(error.message) ? mensajeStock(error.message) : error.message);
 }
 
 export async function clearPedidos(tenantId: string): Promise<void> {

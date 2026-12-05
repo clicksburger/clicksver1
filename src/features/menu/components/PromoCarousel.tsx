@@ -173,8 +173,12 @@ export function PromoCarousel({
             <span key={copy}>
               {uniqueItems.map((slide) => (
                 <span key={slide.item.id}>
-                  {/* "Promo" solo para promos (con fecha o del día); el resto es "Clicks". */}
-                  <b>{slide.item.vigenteHasta || slide.etiqueta ? "Promo" : "Clicks"}</b>{" "}
+                  {/* "Promo": con fecha, del día o destacada (ej. Semana de la Hamburguesa); el resto "Clicks". */}
+                  <b>
+                    {slide.item.vigenteHasta || slide.etiqueta || slide.item.destacado
+                      ? "Promo"
+                      : "Clicks"}
+                  </b>{" "}
                   {slide.item.nombre} <i>{precioDe(slide.item)}</i>
                   <em>✦</em>
                 </span>

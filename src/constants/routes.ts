@@ -10,6 +10,7 @@ export const routes = {
   dashboard: (slug: string) => `/t/${slug}/dashboard`,
   settings: (slug: string) => `/t/${slug}/settings`,
   cierre: (slug: string) => `/t/${slug}/cierre`,
+  stock: (slug: string) => `/t/${slug}/stock`,
   ticket: (slug: string, num: number) => `/t/${slug}/ticket?num=${num}`,
   superadmin: "/superadmin",
   superadminLogin: "/superadmin/login",

@@ -11,6 +11,8 @@ import { CartPanel } from "./CartPanel";
 import { PromoCarousel } from "./PromoCarousel";
 import { PedidoEnCurso } from "./PedidoEnCurso";
 import { useModoMostrador } from "@/features/orders/mostrador";
+import { Garabato } from "./Garabato";
+import { MascotasClicks } from "./MascotasClicks";
 import { unirPromosConHamburguesas } from "../promos";
 import type { SlideCarrusel } from "../carrusel";
 import { Sheet } from "@/components/ui";
@@ -180,6 +182,7 @@ export function MenuClient({
           <span className="cm-photo-caption">Crispy Clicks</span>
         </div>
         <div className="cm-hero-shade" aria-hidden="true" />
+        <MascotasClicks className="cm-hero-duo" priority />
         <div className="cm-hero-inner">
           <div className="cm-hero-copy">
             <p>Hechas para ese antojo.</p>
@@ -189,7 +192,17 @@ export function MenuClient({
                 <span>Hoy se come</span>
               </span>
               <span className="cm-hero-line" aria-hidden="true">
-                <span className="cm-hero-mark">Clicks.</span>
+                <span className="cm-hero-mark">
+                  Clicks.
+                  <Garabato
+                    tipo="rayos"
+                    x="calc(100% - 0.05em)"
+                    y="-4%"
+                    size="0.55em"
+                    rotar={-10}
+                    retraso={1.2}
+                  />
+                </span>
               </span>
             </h1>
             <div className="cm-hero-bottom">
@@ -287,7 +300,16 @@ export function MenuClient({
                   <header className="cm-section-heading">
                     <div>
                       <p>La carta de Clicks</p>
-                      <h2>{group.categoria}</h2>
+                      <h2>
+                        {group.categoria}
+                        <Garabato
+                          tipo="chispas"
+                          x="calc(100% + 4px)"
+                          y="-45%"
+                          size={44}
+                          retraso={0.3}
+                        />
+                      </h2>
                     </div>
                     {(() => {
                       const mascota = mascotaDe(group.categoria);
@@ -352,6 +374,7 @@ export function MenuClient({
               <ClicksLogo />
               <p>El gusto de volver.</p>
             </div>
+            <MascotasClicks size={150} className="cm-footer-duo" />
           </div>
           <div className="cm-footer-links">
             <a

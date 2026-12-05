@@ -31,6 +31,8 @@ const checkout = load("src/features/orders/checkout.ts", {
 });
 // Sesión de staff simulada (null = cliente sin sesión).
 let staffSession = null;
+// Error simulado del insert (ej. el trigger de stock sin stock suficiente).
+let errorInsercion = null;
 // El envío se simula: por defecto "a confirmar" (sin clave de Google).
 let cotizacionEnvio = tarifas.aConfirmar("no_disponible");
 const horarios = load("src/features/tenants/horarios.ts");
@@ -218,6 +220,8 @@ class Query {
   }
   execute() {
     if (this.insertion) {
+      // Error que devolvería el trigger de stock de la base (0027).
+      if (errorInsercion) return { data: null, error: errorInsercion };
       if (rows.some((row) => row.id === this.insertion.id || row.num === this.insertion.num))
         return { data: null, error: { code: "23505" } };
       rows.push(structuredClone(this.insertion));
@@ -351,6 +355,7 @@ const route = load("src/app/api/checkout/route.ts", {
   "@/features/envios/cotizar.server": { cotizarEnvio: async () => cotizacionEnvio },
   "@/features/auth/session": { getStaffSession: async () => staffSession },
   "@/constants/roles": load("src/constants/roles.ts"),
+  "@/features/stock/stock": load("src/features/stock/stock.ts"),
 });
 const request = (value, origin = "http://localhost:3000") =>
   new Request("http://localhost:3000/api/checkout", {
@@ -481,7 +486,36 @@ assert.equal(checkout.readCheckout(filaMostrador.items).telefono, "");
 const mostradorRepetido = await (await route.POST(request(mostrador))).json();
 assert.equal(mostradorRepetido.whatsappUrl, null);
 assert.equal(mostradorRepetido.num, mostradorReceipt.num);
+assert.equal(filaMostrador.origen, "mostrador", "El canal queda en la columna origen");
+// Pedido por WhatsApp ya entregado por fuera: canal y venta cerrada, sin cocina.
+const porWhatsapp = { ...mostrador, requestId: randomUUID(), canal: "whatsapp", yaEntregado: true };
+const whatsappResponse = await route.POST(request(porWhatsapp));
+assert.equal(whatsappResponse.status, 200);
+const filaWhatsapp = rows.at(-1);
+assert.equal(filaWhatsapp.origen, "whatsapp");
+assert.equal(filaWhatsapp.estado, "entregado", "Venta ya entregada: no pasa por cocina");
+assert.ok(filaWhatsapp.hora_entregado);
+assert.equal((await whatsappResponse.json()).whatsappUrl, null);
+assert.equal(
+  checkout.checkoutSchema.safeParse({ ...mostrador, canal: "pedix" }).success,
+  false,
+  "Solo hay dos canales: en el local y WhatsApp",
+);
+// Sin stock: la base rechaza el pedido y la respuesta lo explica.
+errorInsercion = {
+  code: "P0001",
+  message: "STOCK_INSUFICIENTE: No alcanza el stock: Pan (faltan 2 unidad).",
+};
+const sinStockCaja = await route.POST(request({ ...mostrador, requestId: randomUUID() }));
+assert.equal(sinStockCaja.status, 409);
+assert.equal((await sinStockCaja.json()).error, "No alcanza el stock: Pan (faltan 2 unidad).");
 staffSession = null;
+assert.equal(
+  checkout.checkoutSchema.safeParse({ ...body, canal: "whatsapp" }).success,
+  false,
+  "Un cliente no puede marcar el canal de su pedido",
+);
+errorInsercion = null;
 // Fuera del mostrador: teléfono obligatorio, sin "Salón".
 assert.equal(checkout.checkoutSchema.safeParse({ ...body, telefono: "" }).success, false);
 assert.equal(

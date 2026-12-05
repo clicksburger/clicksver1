@@ -139,7 +139,11 @@ export interface Pedido {
   /** null = no aplica o envío a confirmar. */
   costoEnvio: number | null;
   checkout?: CheckoutDetails;
+  /** Por dónde entró: la web, el local (mostrador) o WhatsApp. */
+  origen: OrigenPedido;
 }
+
+export type OrigenPedido = "web" | "mostrador" | "whatsapp";
 
 export interface Membership {
   id: string;
