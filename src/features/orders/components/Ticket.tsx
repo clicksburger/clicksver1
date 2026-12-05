@@ -17,10 +17,10 @@ const TIPO_LABEL: Record<string, string> = {
 type Summary = ReturnType<typeof ticketSummary>;
 
 /**
- * Imprime dos tickets en un solo trabajo de impresión, con corte de página entre ellos:
- *  1. Comanda de cocina (queda en Clicks): productos y observaciones, sin precios.
- *  2. Ticket del cliente (retiro) o del reparto (delivery): precios, total y pago;
- *     en delivery además teléfono, dirección, mapa y datos para el repartidor.
+ * Imprime el ticket del cliente (retiro) o del reparto (delivery): precios, total y pago;
+ * en delivery además teléfono, dirección, mapa y datos para el repartidor.
+ * La comanda de cocina (`TicketCocina`) queda lista pero sin imprimirse por ahora:
+ * para sumarla, renderizarla antes de `TicketCliente` (el CSS ya corta página entre ambas).
  */
 export function Ticket({
   pedido,
@@ -49,7 +49,7 @@ export function Ticket({
       <nav className="ticket-controls no-print" aria-label="Opciones de impresión">
         <button type="button" onClick={() => window.print()}>
           <Printer size={18} />
-          Imprimir tickets
+          Imprimir ticket
         </button>
         <button type="button" onClick={() => window.close()}>
           <X size={18} />
@@ -57,11 +57,9 @@ export function Ticket({
         </button>
       </nav>
       <p className="ticket-print-hint no-print">
-        Se imprimen dos tickets: primero la comanda de cocina y después el del{" "}
-        {summary.delivery ? "reparto" : "cliente"}. Formato para papel térmico de 80 mm: en la
-        ventana de impresión elegí tu impresora y desactivá los encabezados y pies del navegador.
+        Formato para papel térmico de 80 mm. En la ventana de impresión elegí tu impresora y
+        desactivá los encabezados y pies del navegador.
       </p>
-      <TicketCocina pedido={pedido} summary={summary} />
       <TicketCliente pedido={pedido} summary={summary} tenantNombre={tenantNombre} />
     </main>
   );
@@ -78,8 +76,8 @@ function Encabezado({ pedido, copia, marca }: { pedido: Pedido; copia?: string; 
   );
 }
 
-/** Comanda: lo que necesita la cocina. Grande y sin precios. */
-function TicketCocina({ pedido, summary }: { pedido: Pedido; summary: Summary }) {
+/** Comanda: lo que necesita la cocina. Grande y sin precios. Pendiente de activar. */
+export function TicketCocina({ pedido, summary }: { pedido: Pedido; summary: Summary }) {
   return (
     <article
       className="ticket-paper ticket-kitchen"

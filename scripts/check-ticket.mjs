@@ -58,7 +58,7 @@ assert.equal(
   false,
 );
 assert.equal(helpers.ticketSummary({ ...base, horaConfirmado: null }).estimated, null);
-const { Ticket } = load("src/features/orders/components/Ticket.tsx", {
+const { Ticket, TicketCocina } = load("src/features/orders/components/Ticket.tsx", {
   "@/lib/format": { formatPrecio: (n) => `$${n}` },
   "../ticket": helpers,
   "@/features/envios/tarifas": tarifas,
@@ -79,7 +79,6 @@ for (const text of [
   "Sin cebolla",
   "Doble",
   "Envío a confirmar",
-  "COCINA",
   "Cliente P.",
 ])
   assert.ok(html.includes(text), `Falta ${text} en el ticket`);
@@ -96,15 +95,18 @@ for (const text of [
   "Cliente de prueba",
 ])
   assert.ok(!html.includes(text), `No debería decir ${text}`);
-// Dos tickets, primero la comanda de cocina (sin precios) y después el de reparto.
+// Por ahora se imprime un solo ticket: el del cliente/reparto (la comanda de cocina espera).
 const papers = html.split('class="ticket-paper ').slice(1);
-assert.equal(papers.length, 2, "Se imprimen dos tickets");
-assert.ok(papers[0].startsWith("ticket-kitchen"), "Primero sale la comanda de cocina");
-assert.ok(papers[1].startsWith("ticket-customer"));
-assert.ok(!papers[0].includes("$"), "La comanda de cocina no lleva precios");
-assert.ok(papers[0].includes("Sin cebolla") && papers[0].includes("Doble"));
-assert.ok(!papers[0].includes("3515550100"), "La cocina no necesita el teléfono");
-assert.ok(papers[1].includes("Repartidor"));
+assert.equal(papers.length, 1, "Se imprime un solo ticket");
+assert.ok(papers[0].startsWith("ticket-customer"));
+assert.ok(!html.includes("COCINA"));
+assert.ok(papers[0].includes("Repartidor"));
+// La comanda de cocina queda lista para activarla: sin precios ni teléfono.
+const cocina = renderToStaticMarkup(
+  React.createElement(TicketCocina, { pedido: base, summary: helpers.ticketSummary(base) }),
+);
+assert.ok(cocina.includes("COCINA") && cocina.includes("Sin cebolla"));
+assert.ok(!cocina.includes("$") && !cocina.includes("3515550100"));
 // Retiro en el local: sin teléfono ni dirección, con el tipo de entrega marcado.
 const retiro = renderToStaticMarkup(
   React.createElement(Ticket, {
@@ -130,5 +132,5 @@ const legacy = renderToStaticMarkup(
 assert.ok(legacy.includes("Confirmar dirección y contacto con caja"));
 
 console.log(
-  "Ticket: comanda de cocina + ticket de cliente/reparto, nombre resumido, totales, datos de reparto y pedidos antiguos verificados.",
+  "Ticket: ticket de cliente/reparto (comanda de cocina lista, sin imprimir), nombre resumido, totales, datos de reparto y pedidos antiguos verificados.",
 );
