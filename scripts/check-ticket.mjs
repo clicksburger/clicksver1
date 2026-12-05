@@ -60,7 +60,6 @@ assert.equal(
 assert.equal(helpers.ticketSummary({ ...base, horaConfirmado: null }).estimated, null);
 const { Ticket } = load("src/features/orders/components/Ticket.tsx", {
   "@/lib/format": { formatPrecio: (n) => `$${n}` },
-  "@/constants/order-states": { ESTADO_LABEL: { listo: "Listo" } },
   "../ticket": helpers,
   "@/features/envios/tarifas": tarifas,
 });
@@ -79,10 +78,49 @@ for (const text of [
   "3500",
   "Sin cebolla",
   "Doble",
-  "Pago pendiente",
   "Envío a confirmar",
+  "COCINA",
+  "Cliente P.",
 ])
   assert.ok(html.includes(text), `Falta ${text} en el ticket`);
+// Lo que el local pidió sacar del ticket.
+for (const text of [
+  "Pedidos:",
+  "Comprobante de pedido",
+  "Ingresó",
+  "Estado:",
+  "CLIENTE Y ENTREGA",
+  "Pago pendiente",
+  "renglones",
+  "Revisar productos",
+  "Cliente de prueba",
+])
+  assert.ok(!html.includes(text), `No debería decir ${text}`);
+// Dos tickets, primero la comanda de cocina (sin precios) y después el de reparto.
+const papers = html.split('class="ticket-paper ').slice(1);
+assert.equal(papers.length, 2, "Se imprimen dos tickets");
+assert.ok(papers[0].startsWith("ticket-kitchen"), "Primero sale la comanda de cocina");
+assert.ok(papers[1].startsWith("ticket-customer"));
+assert.ok(!papers[0].includes("$"), "La comanda de cocina no lleva precios");
+assert.ok(papers[0].includes("Sin cebolla") && papers[0].includes("Doble"));
+assert.ok(!papers[0].includes("3515550100"), "La cocina no necesita el teléfono");
+assert.ok(papers[1].includes("Repartidor"));
+// Retiro en el local: sin teléfono ni dirección, con el tipo de entrega marcado.
+const retiro = renderToStaticMarkup(
+  React.createElement(Ticket, {
+    pedido: { ...base, tipo: "takeaway", nombre: "CHUPETOLFO", costoEnvio: null },
+    tenantNombre: "Clicks Burger",
+  }),
+);
+assert.ok(retiro.includes("RETIRO EN EL LOCAL"));
+assert.ok(retiro.includes("CHUPETOLFO"));
+for (const text of ["3515550100", "Calle de prueba", "Repartidor", "El cliente retira"])
+  assert.ok(!retiro.includes(text), `El ticket de retiro no debería decir ${text}`);
+// Nombre resumido.
+assert.equal(helpers.nombreCorto("Ana María López"), "Ana L.");
+assert.equal(helpers.nombreCorto("  juan   "), "juan");
+assert.equal(helpers.nombreCorto(null), "Cliente");
+assert.ok(helpers.nombreCorto("Bartolomeoooooooooooooo Pérez").length <= 20);
 const legacy = renderToStaticMarkup(
   React.createElement(Ticket, {
     pedido: { ...base, checkout: undefined },
@@ -90,11 +128,7 @@ const legacy = renderToStaticMarkup(
   }),
 );
 assert.ok(legacy.includes("Confirmar dirección y contacto con caja"));
-assert.equal(
-  (html.match(/class="ticket-paper"/g) ?? []).length,
-  1,
-  "Pantalla e impresión usan el mismo comprobante",
-);
+
 console.log(
-  "Ticket: totales, cantidades, fecha de Buenos Aires, cruce de medianoche, datos de reparto y pedidos antiguos verificados.",
+  "Ticket: comanda de cocina + ticket de cliente/reparto, nombre resumido, totales, datos de reparto y pedidos antiguos verificados.",
 );

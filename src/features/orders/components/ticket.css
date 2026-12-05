@@ -77,9 +77,52 @@
   padding: 1mm 2mm;
   display: inline-block;
 }
-.ticket-caption {
-  font-size: 8pt;
-  margin-top: 2mm;
+.ticket-copy {
+  font-size: 13pt;
+  font-weight: 900;
+  letter-spacing: 3px;
+  background: #000;
+  color: #fff;
+  padding: 0.5mm 2mm;
+  display: inline-block;
+}
+/* Comanda de cocina: letra grande, sin precios. */
+.ticket-kitchen .ticket-customer-name {
+  font-size: 16pt;
+  text-align: center;
+}
+.ticket-kitchen-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ticket-kitchen-items li {
+  display: flex;
+  gap: 3mm;
+  padding: 3mm 0;
+  border-bottom: 1px dashed #000;
+  break-inside: avoid;
+}
+.ticket-kitchen-qty {
+  font-size: 16pt;
+  font-weight: 900;
+  line-height: 1.1;
+  min-width: 11mm;
+}
+.ticket-kitchen .ticket-product-name {
+  font-size: 13pt;
+  line-height: 1.2;
+}
+.ticket-kitchen-variant {
+  font-size: 11pt;
+  font-weight: 700;
+  margin-top: 0.5mm;
+}
+.ticket-kitchen .ticket-note {
+  font-size: 11pt;
+}
+.ticket-grand-total {
+  font-size: 14pt;
 }
 .ticket-section {
   border-bottom: 1px dashed #000;
@@ -102,9 +145,6 @@
   padding: 2mm;
   margin-top: 2mm;
   font-weight: 700;
-}
-.ticket-meta {
-  font-size: 8.5pt;
 }
 .ticket-items {
   width: 100%;
@@ -223,5 +263,15 @@
   }
   .ticket-section {
     break-inside: avoid;
+  }
+  /* Cada ticket en su propia página: la impresora térmica corta entre uno y otro. */
+  .ticket-paper + .ticket-paper {
+    break-before: page;
+  }
+  .ticket-copy {
+    background: #000 !important;
+    color: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
