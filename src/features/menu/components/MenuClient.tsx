@@ -43,6 +43,7 @@ export function MenuClient({
   slides,
   resaltados,
   aniversario = false,
+  cartaCompleta,
 }: {
   tenant: Tenant;
   items: MenuItem[];
@@ -52,8 +53,12 @@ export function MenuClient({
   resaltados: string[];
   /** Aniversario (6/12): portada del evento, solo Cheeseburger, sin delivery. */
   aniversario?: boolean;
+  /** Aniversario: la carta normal (con la Cheese a precio de aniversario), a un toque. */
+  cartaCompleta?: MenuItem[];
 }) {
-  const groups = useMemo(() => unirPromosConHamburguesas(groupByCategoria(items)), [items]);
+  const [verCompleta, setVerCompleta] = useState(false);
+  const visibles = verCompleta && cartaCompleta ? cartaCompleta : items;
+  const groups = useMemo(() => unirPromosConHamburguesas(groupByCategoria(visibles)), [visibles]);
   const addToCart = useCartStore((state) => state.add);
   /** "Elegí tu burger" apunta a Hamburguesas aunque Promociones vaya primero. */
   const burgersIndex = Math.max(
@@ -124,6 +129,16 @@ export function MenuClient({
       setTimeout(() => card.classList.remove("is-spotlight"), 2200);
     });
   }
+  /** Aniversario: pasa de la promo a la carta completa (o vuelve) y lleva la vista a la carta. */
+  function verCarta(completa: boolean) {
+    setVerCompleta(completa);
+    setActive(0);
+    requestAnimationFrame(() =>
+      document
+        .getElementById("clicks-vista")
+        ?.scrollIntoView({ behavior: motion(), block: "start" }),
+    );
+  }
   function showCart() {
     if (window.matchMedia("(min-width: 1200px)").matches) scrollTo("clicks-cart");
     else setCartOpen(true);
@@ -176,6 +191,7 @@ export function MenuClient({
       )}
       {aniversario ? (
         <AniversarioHero
+          onCartaCompleta={cartaCompleta ? () => verCarta(true) : undefined}
           onPedir={() => {
             choose(burgersIndex);
             const cheese = groups[burgersIndex]?.items[0];
@@ -255,6 +271,19 @@ export function MenuClient({
             spotlight(item.id);
           }}
         />
+      )}
+      {aniversario && cartaCompleta && (
+        <div id="clicks-vista" className="an-vista" role="group" aria-label="Qué carta ver">
+          <span>Hoy podés pedir de</span>
+          <div>
+            <button type="button" aria-pressed={!verCompleta} onClick={() => verCarta(false)}>
+              Promo aniversario
+            </button>
+            <button type="button" aria-pressed={verCompleta} onClick={() => verCarta(true)}>
+              Carta completa
+            </button>
+          </div>
+        </div>
       )}
       <nav
         ref={navRef}
@@ -343,7 +372,7 @@ export function MenuClient({
                       ) : null;
                     })()}
                     <span>
-                      {aniversario
+                      {aniversario && !verCompleta
                         ? "Con papas · Solo take away"
                         : group.categoria.toLowerCase().includes("hamburgues")
                           ? "Todas incluyen papas"
@@ -360,7 +389,11 @@ export function MenuClient({
                         layout="compact"
                         resaltada={resaltados.includes(item.id)}
                         etiqueta={aniversario ? "Promo aniversario · Solo hoy" : undefined}
-                        quitables={aniversario ? ANIVERSARIO.quitables : undefined}
+                        quitables={
+                          aniversario && resaltados.includes(item.id)
+                            ? ANIVERSARIO.quitables
+                            : undefined
+                        }
                       />
                     ))}
                   </div>

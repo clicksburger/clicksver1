@@ -52,6 +52,16 @@ export function cartaAniversario(menu: MenuItem[]): MenuItem[] | null {
   ];
 }
 
+/**
+ * Carta completa del día del aniversario: la Cheeseburger de aniversario y el
+ * resto de la carta normal a su precio. La Cheeseburger normal no se vende
+ * (su Simple y Doble van a precio de aniversario; la Triple hoy no está).
+ */
+export function cartaCompletaAniversario(aniversario: MenuItem[], normal: MenuItem[]) {
+  const ids = new Set(aniversario.map((item) => item.id));
+  return [...aniversario, ...normal.filter((item) => !ids.has(item.id))];
+}
+
 /** "Sin cebolla, sin ketchup" + lo que hayan escrito, dentro de los 150 caracteres. */
 export function observacionConQuitados(quitados: string[], texto: string) {
   const sin = quitados.length ? `Sin ${quitados.join(", sin ")}` : "";

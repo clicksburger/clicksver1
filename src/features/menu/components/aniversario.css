@@ -317,3 +317,65 @@
   outline: 2px solid #ffd21c;
   outline-offset: 2px;
 }
+
+/* Botón secundario de la portada: la carta normal, para pedir fuera de la promo. */
+.an-botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.an-carta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 20px;
+  border: 2px solid #fff8df;
+  border-radius: 8px;
+  color: #fff8df;
+  font-weight: 900;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.an-carta-btn:hover {
+  background: #fff8df;
+  color: #131e24;
+}
+
+/* Selector arriba de la carta: promo del aniversario o carta completa. */
+.an-vista {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  max-width: 1420px;
+  margin: 18px auto 4px;
+  padding: 0 20px;
+  color: #c8cdbf;
+  font-size: 14px;
+}
+.an-vista > div {
+  display: inline-flex;
+  padding: 4px;
+  border: 1.5px solid #3a4b53;
+  border-radius: 999px;
+  background: #1c2a31;
+}
+.an-vista button {
+  padding: 9px 18px;
+  border-radius: 999px;
+  color: #fff8df;
+  font-weight: 800;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.an-vista button[aria-pressed="true"] {
+  background: #ffd21c;
+  color: #131e24;
+}
+.an-vista button:focus-visible {
+  outline: 2px solid #ffd21c;
+  outline-offset: 2px;
+}

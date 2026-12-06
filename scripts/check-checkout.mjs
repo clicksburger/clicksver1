@@ -583,6 +583,9 @@ assert.equal(horarios.estaAbierto(nights, new Date("2026-10-30T03:31:00Z")), fal
     "Sin cebolla, sin ketchup. bien cocida",
   );
   assert.equal(aniversario.observacionConQuitados([], ""), "");
+  const completa = aniversario.cartaCompletaAniversario(carta, menu);
+  assert.equal(completa.length, menu.length, "La Cheese normal se reemplaza, no se duplica");
+  assert.equal(completa[0].variantes.length, 2);
   assert.equal(aniversario.aniversarioActivo(new Date("2026-12-06T19:00:00-03:00")), true);
   assert.equal(
     aniversario.aniversarioActivo(new Date("2026-12-07T02:30:00-03:00")),
@@ -635,13 +638,30 @@ assert.equal(horarios.estaAbierto(nights, new Date("2026-10-30T03:31:00Z")), fal
         request({
           ...pedidoAniv,
           requestId: randomUUID(),
-          expectedTotal: 3500,
-          items: [{ itemId: productId, variante: null, cantidad: 1 }],
+          expectedTotal: 3500 + 7500,
+          items: [
+            { itemId: productId, variante: null, cantidad: 1 },
+            { itemId: cheeseId, variante: "Simple", cantidad: 1 },
+          ],
+        }),
+      )
+    ).status,
+    200,
+    "La carta completa se puede pedir a su precio, con la Cheese a precio de aniversario",
+  );
+  assert.equal(
+    (
+      await route.POST(
+        request({
+          ...pedidoAniv,
+          requestId: randomUUID(),
+          expectedTotal: 12000,
+          items: [{ itemId: cheeseId, variante: "Simple", cantidad: 1 }],
         }),
       )
     ).status,
     409,
-    "Hoy solo se vende la Cheeseburger",
+    "La Cheese no se cobra a precio normal",
   );
   assert.equal(
     (

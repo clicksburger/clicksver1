@@ -6,7 +6,11 @@ import { brandingVars } from "@/features/tenants/branding";
 import { getMenuActivo } from "@/features/menu/services/menu.service";
 import { disponibleHoy, promoDelDiaActiva, slidesCarrusel } from "@/features/menu/carrusel";
 import { MenuClient } from "@/features/menu/components/MenuClient";
-import { aniversarioActivo, cartaAniversario } from "@/features/menu/aniversario";
+import {
+  aniversarioActivo,
+  cartaAniversario,
+  cartaCompletaAniversario,
+} from "@/features/menu/aniversario";
 import { BUSINESS_SLUG } from "@/constants/business";
 
 export const metadata: Metadata = {
@@ -27,7 +31,8 @@ export default async function Home() {
   const now = new Date();
   // Aniversario (6/12): solo la Cheeseburger Simple y Doble a precio especial.
   const aniversario = aniversarioActivo(now) ? cartaAniversario(todos) : null;
-  const items = aniversario ?? todos.filter((item) => disponibleHoy(item, tenant.carrusel, now));
+  const normal = todos.filter((item) => disponibleHoy(item, tenant.carrusel, now));
+  const items = aniversario ?? normal;
   const slides = aniversario ? [] : slidesCarrusel(todos, tenant.carrusel, now);
   const resaltados = aniversario
     ? aniversario.map((item) => item.id)
@@ -43,6 +48,7 @@ export default async function Home() {
           slides={slides}
           resaltados={resaltados}
           aniversario={!!aniversario}
+          cartaCompleta={aniversario ? cartaCompletaAniversario(aniversario, normal) : undefined}
         />
       </div>
     </TenantProvider>

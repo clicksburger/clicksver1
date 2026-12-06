@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowDown, GlassWater, Store } from "lucide-react";
+import { ArrowDown, BookOpen, GlassWater, Store } from "lucide-react";
 import { formatPrecio } from "@/lib/format";
 import { ANIVERSARIO } from "../aniversario";
 import { Garabato } from "./Garabato";
@@ -13,7 +13,14 @@ import "./aniversario.css";
  * carrusel de siempre. Las fotos salen de los flyers del evento, recortadas
  * sin el fondo rojo para que se apoyen sobre los colores de la marca.
  */
-export function AniversarioHero({ onPedir }: { onPedir: () => void }) {
+export function AniversarioHero({
+  onPedir,
+  onCartaCompleta,
+}: {
+  onPedir: () => void;
+  /** Muestra la carta normal, para pedir algo fuera de la promo. */
+  onCartaCompleta?: () => void;
+}) {
   return (
     <>
       <section className="an-hero" aria-label="Aniversario de Clicks">
@@ -38,9 +45,16 @@ export function AniversarioHero({ onPedir }: { onPedir: () => void }) {
               Un año desde la esperada vuelta. <strong>¡Vamos por más!</strong>
             </p>
             <div className="an-acciones">
-              <button type="button" className="cm-hero-cta" onClick={onPedir}>
-                Pedí tu Cheese <ArrowDown size={19} className="cm-hero-cta-arrow" />
-              </button>
+              <div className="an-botones">
+                <button type="button" className="cm-hero-cta" onClick={onPedir}>
+                  Pedí tu Cheese <ArrowDown size={19} className="cm-hero-cta-arrow" />
+                </button>
+                {onCartaCompleta && (
+                  <button type="button" className="an-carta-btn" onClick={onCartaCompleta}>
+                    <BookOpen size={18} aria-hidden="true" /> Ver carta completa
+                  </button>
+                )}
+              </div>
               <ul className="an-datos">
                 <li>
                   <GlassWater size={16} aria-hidden="true" /> Hoy la casa invita los tragos

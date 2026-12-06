@@ -15,7 +15,11 @@ import { mapMenu } from "@/features/menu/mappers";
 import { mapTenant } from "@/features/tenants/mappers";
 import { estaAbierto } from "@/features/tenants/horarios";
 import { carruselConfigFromJson, disponibleHoy } from "@/features/menu/carrusel";
-import { aniversarioActivo, cartaAniversario } from "@/features/menu/aniversario";
+import {
+  aniversarioActivo,
+  cartaAniversario,
+  cartaCompletaAniversario,
+} from "@/features/menu/aniversario";
 import {
   VENCE_LINK_WHATSAPP_S,
   existeComprobante,
@@ -147,7 +151,8 @@ export async function POST(request: Request) {
     if (products.error || variants.error || categories.error)
       return respondError("No se pudo verificar la carta. Intentá nuevamente.", 503);
     const menu = mapMenu(products.data ?? [], variants.data ?? [], categories.data ?? []);
-    // Aniversario (6/12): solo Cheeseburger Simple y Doble a precio especial, sin delivery.
+    // Aniversario (6/12): Cheeseburger Simple y Doble a precio especial (el resto de la
+    // carta a su precio) y sin delivery.
     const aniversario = aniversarioActivo() ? cartaAniversario(menu) : null;
     if (aniversario && input.tipo === "delivery")
       return respondError(
@@ -158,9 +163,10 @@ export async function POST(request: Request) {
     try {
       // La promo del día (ej. 2x) solo se vende cuando está activa.
       const carrusel = carruselConfigFromJson(tenant.carrusel_config ?? null);
+      const normal = menu.filter((item) => disponibleHoy(item, carrusel));
       priced = priceCheckout(
         input,
-        aniversario ?? menu.filter((item) => disponibleHoy(item, carrusel)),
+        aniversario ? cartaCompletaAniversario(aniversario, normal) : normal,
       );
     } catch (error) {
       return respondError(error instanceof Error ? error.message : "Revisá el carrito.", 409);
