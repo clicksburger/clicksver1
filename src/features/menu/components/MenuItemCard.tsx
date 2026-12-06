@@ -9,6 +9,7 @@ import { formatPrecio } from "@/lib/format";
 import { useCartStore } from "../store/cart.store";
 import { fotosDe, textoVigencia } from "../promos";
 import { PosterPromo } from "./PosterPromo";
+import { observacionConQuitados } from "../aniversario";
 import { FotosRotativas } from "./FotosRotativas";
 import type { MenuItem } from "@/types/domain";
 
@@ -51,17 +52,24 @@ export const MenuItemCard = memo(function MenuItemCard({
   item,
   layout = "overlay",
   resaltada = false,
+  etiqueta,
+  quitables,
 }: {
   item: MenuItem;
   layout?: Layout;
   /** Promo del día activa: tarjeta ancha y resaltada como las promos con fecha. */
   resaltada?: boolean;
+  /** Texto de la etiqueta de la promo resaltada (por defecto "Promo del día"). */
+  etiqueta?: string;
+  /** Ingredientes que se pueden sacar con un toque (ej. aniversario: cebolla, mayonesa, ketchup). */
+  quitables?: readonly string[];
 }) {
   const add = useCartStore((s) => s.add);
   const [added, flash] = useJustAdded();
   const [modalOpen, setModalOpen] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [observations, setObservations] = useState("");
+  const [quitados, setQuitados] = useState<string[]>([]);
   const formId = useId();
 
   const hasVariants = item.variantes.length > 0;
@@ -78,6 +86,9 @@ export const MenuItemCard = memo(function MenuItemCard({
   const onPlus = () => {
     setSelected([]);
     setObservations("");
+    setQuitados([]);
+    // Con una sola presentación por elegir no hace falta tocarla.
+    if (item.variantes.length === 1) setSelected([item.variantes[0]!.id]);
     setModalOpen(true);
   };
 
@@ -88,7 +99,12 @@ export const MenuItemCard = memo(function MenuItemCard({
       nombre: item.nombre,
       variante: chosen.length ? chosen.map((variant) => variant.label).join(" + ") : null,
       precio: selectedPrice,
-      obs: observations,
+      obs: quitables?.length
+        ? observacionConQuitados(
+            quitables.filter((q) => quitados.includes(q)),
+            observations,
+          )
+        : observations,
     });
     flash();
     setModalOpen(false);
@@ -228,6 +244,35 @@ export const MenuItemCard = memo(function MenuItemCard({
             ))}
           </fieldset>
         )}
+        {!!quitables?.length && (
+          <fieldset className="cm-quitar mb-5">
+            <legend className="mb-1 text-sm font-bold">¿Cómo la querés?</legend>
+            <p className="mb-3 text-xs text-muted">Viene completa. Tocá lo que quieras sacarle.</p>
+            <div className="cm-quitar-opciones">
+              {quitables.map((ingrediente) => {
+                const fuera = quitados.includes(ingrediente);
+                return (
+                  <button
+                    key={ingrediente}
+                    type="button"
+                    aria-pressed={fuera}
+                    onClick={() =>
+                      setQuitados((current) =>
+                        fuera
+                          ? current.filter((q) => q !== ingrediente)
+                          : [...current, ingrediente],
+                      )
+                    }
+                    className="cm-quitar-chip"
+                  >
+                    <span aria-hidden="true">{fuera ? "✕" : "✓"}</span>
+                    {fuera ? `Sin ${ingrediente}` : `Con ${ingrediente}`}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
         <div className="mb-2 flex items-center justify-between text-xs">
           <label htmlFor={`${formId}-obs`} className="font-bold">
             Observaciones
@@ -294,7 +339,7 @@ export const MenuItemCard = memo(function MenuItemCard({
                     {textoVigencia(item.vigenteHasta)}
                   </>
                 ) : (
-                  "Promo del día"
+                  (etiqueta ?? "Promo del día")
                 )}
               </span>
             )}

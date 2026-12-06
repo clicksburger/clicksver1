@@ -18,12 +18,15 @@ export function CartPanel({
   cerrado: cerradoCarta = false,
   showTitle = true,
   mostrador = false,
+  soloRetiro = false,
 }: {
   tenant: Tenant;
   cerrado?: boolean;
   showTitle?: boolean;
   /** La caja carga el pedido en el mostrador: entra directo, sin WhatsApp. */
   mostrador?: boolean;
+  /** Hoy no hay delivery (ej. aniversario): solo retiro o salón. */
+  soloRetiro?: boolean;
 }) {
   const cerrado = cerradoCarta && !mostrador;
   const lines = useCartStore((state) => state.lines);
@@ -154,6 +157,7 @@ export function CartPanel({
               attempt={attemptData.current}
               onSubmitting={setSaving}
               mostrador={mostrador}
+              soloRetiro={soloRetiro}
               onOtroPedido={() => setCheckoutOpen(false)}
             />
           </Modal>,

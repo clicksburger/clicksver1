@@ -336,8 +336,15 @@ const carrusel = load("src/features/menu/carrusel.ts", { "./promos": promos });
     "Los flyers siguen siendo una pieza cada uno",
   );
 }
+// Aniversario: el módulo real con la fecha controlada por la prueba.
+const aniversario = load("src/features/menu/aniversario.ts", { "./promos": promos });
+let aniversarioOn = false;
 const route = load("src/app/api/checkout/route.ts", {
   "@/features/menu/carrusel": carrusel,
+  "@/features/menu/aniversario": {
+    ...aniversario,
+    aniversarioActivo: () => aniversarioOn,
+  },
   // Comprobante opcional: en la prueba existe y se firma un link fijo.
   "@/features/orders/comprobante.server": {
     VENCE_LINK_WHATSAPP_S: 60,
@@ -539,6 +546,119 @@ const nights = Array.from({ length: 7 }, (_, dia) => ({
 }));
 assert.equal(horarios.estaAbierto(nights, new Date("2026-10-30T03:15:00Z")), true);
 assert.equal(horarios.estaAbierto(nights, new Date("2026-10-30T03:31:00Z")), false);
+// Aniversario (6/12): solo Cheeseburger Simple y Doble a precio especial y sin delivery.
+{
+  staffSession = null;
+  closed = false;
+  const cheeseId = randomUUID();
+  menu.push({
+    id: cheeseId,
+    nombre: "CHEESEBURGER",
+    activo: true,
+    precio: null,
+    descripcion: null,
+    destacado: false,
+    vigenteHasta: null,
+    variantes: [
+      { id: "s", label: "Simple", precio: 12000 },
+      { id: "d", label: "Doble", precio: 15000 },
+      { id: "t", label: "Triple", precio: 18000 },
+    ],
+  });
+  const carta = aniversario.cartaAniversario(menu);
+  assert.deepEqual(
+    Array.from(carta, (item) => item.nombre),
+    ["CHEESEBURGER"],
+  );
+  assert.deepEqual(
+    Array.from(carta[0].variantes, (v) => [v.label, v.precio]),
+    [
+      ["Simple", 7500],
+      ["Doble", 10000],
+    ],
+  );
+  assert.equal(aniversario.cartaAniversario(menu.filter((i) => i.id !== cheeseId)), null);
+  assert.equal(
+    aniversario.observacionConQuitados(["cebolla", "ketchup"], " bien cocida "),
+    "Sin cebolla, sin ketchup. bien cocida",
+  );
+  assert.equal(aniversario.observacionConQuitados([], ""), "");
+  assert.equal(aniversario.aniversarioActivo(new Date("2026-12-06T19:00:00-03:00")), true);
+  assert.equal(
+    aniversario.aniversarioActivo(new Date("2026-12-07T02:30:00-03:00")),
+    true,
+    "La madrugada sigue siendo el día del aniversario",
+  );
+  assert.equal(aniversario.aniversarioActivo(new Date("2026-12-07T06:30:00-03:00")), false);
+  assert.equal(aniversario.aniversarioActivo(new Date("2026-12-06T05:30:00-03:00")), false);
+  aniversarioOn = true;
+  const pedidoAniv = {
+    ...body,
+    requestId: randomUUID(),
+    tipo: "takeaway",
+    direccion: "",
+    referencia: "",
+    expectedTotal: 17500,
+    items: [
+      { itemId: cheeseId, variante: "Simple", cantidad: 1, obs: "Sin cebolla" },
+      { itemId: cheeseId, variante: "Doble", cantidad: 1 },
+    ],
+  };
+  const respuesta = await route.POST(request(pedidoAniv));
+  assert.equal(respuesta.status, 200);
+  const guardado = rows.find((row) => row.id === pedidoAniv.requestId);
+  assert.deepEqual(
+    guardado.items.map((item) => [item.variante, item.precio]),
+    [
+      ["Simple", 7500],
+      ["Doble", 10000],
+    ],
+  );
+  assert.equal(guardado.items[0].obs, "Sin cebolla");
+  assert.equal(
+    (
+      await route.POST(
+        request({
+          ...pedidoAniv,
+          requestId: randomUUID(),
+          tipo: "delivery",
+          direccion: "Calle de prueba 123",
+        }),
+      )
+    ).status,
+    409,
+    "Hoy no hay delivery",
+  );
+  assert.equal(
+    (
+      await route.POST(
+        request({
+          ...pedidoAniv,
+          requestId: randomUUID(),
+          expectedTotal: 3500,
+          items: [{ itemId: productId, variante: null, cantidad: 1 }],
+        }),
+      )
+    ).status,
+    409,
+    "Hoy solo se vende la Cheeseburger",
+  );
+  assert.equal(
+    (
+      await route.POST(
+        request({
+          ...pedidoAniv,
+          requestId: randomUUID(),
+          expectedTotal: 7500,
+          items: [{ itemId: cheeseId, variante: "Triple", cantidad: 1 }],
+        }),
+      )
+    ).status,
+    409,
+    "Hoy no hay Triple",
+  );
+  aniversarioOn = false;
+}
 console.log(
   "Checkout: API con base simulada, validación, precios del servidor, reintentos concurrentes, datos del cliente, WhatsApp y horarios verificados. No se crearon pedidos reales.",
 );

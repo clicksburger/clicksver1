@@ -6,6 +6,7 @@ import { brandingVars } from "@/features/tenants/branding";
 import { getMenuActivo } from "@/features/menu/services/menu.service";
 import { disponibleHoy, promoDelDiaActiva, slidesCarrusel } from "@/features/menu/carrusel";
 import { MenuClient } from "@/features/menu/components/MenuClient";
+import { aniversarioActivo, cartaAniversario } from "@/features/menu/aniversario";
 import { BUSINESS_SLUG } from "@/constants/business";
 
 export const metadata: Metadata = {
@@ -24,13 +25,25 @@ export default async function Home() {
   const todos = await getMenuActivo(tenant.id);
   // Carta y carrusel del día: la promo del día solo aparece (y se vende) cuando está activa.
   const now = new Date();
-  const items = todos.filter((item) => disponibleHoy(item, tenant.carrusel, now));
-  const slides = slidesCarrusel(todos, tenant.carrusel, now);
-  const resaltados = promoDelDiaActiva(tenant.carrusel, now) ? tenant.carrusel.promo : [];
+  // Aniversario (6/12): solo la Cheeseburger Simple y Doble a precio especial.
+  const aniversario = aniversarioActivo(now) ? cartaAniversario(todos) : null;
+  const items = aniversario ?? todos.filter((item) => disponibleHoy(item, tenant.carrusel, now));
+  const slides = aniversario ? [] : slidesCarrusel(todos, tenant.carrusel, now);
+  const resaltados = aniversario
+    ? aniversario.map((item) => item.id)
+    : promoDelDiaActiva(tenant.carrusel, now)
+      ? tenant.carrusel.promo
+      : [];
   return (
     <TenantProvider tenant={tenant}>
       <div style={brandingVars(tenant)} className="clicks-app min-h-screen bg-bg text-text">
-        <MenuClient tenant={tenant} items={items} slides={slides} resaltados={resaltados} />
+        <MenuClient
+          tenant={tenant}
+          items={items}
+          slides={slides}
+          resaltados={resaltados}
+          aniversario={!!aniversario}
+        />
       </div>
     </TenantProvider>
   );

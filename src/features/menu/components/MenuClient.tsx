@@ -13,6 +13,8 @@ import { PedidoEnCurso } from "./PedidoEnCurso";
 import { useModoMostrador } from "@/features/orders/mostrador";
 import { Garabato } from "./Garabato";
 import { MascotasClicks } from "./MascotasClicks";
+import { AniversarioHero } from "./AniversarioHero";
+import { ANIVERSARIO } from "../aniversario";
 import { unirPromosConHamburguesas } from "../promos";
 import type { SlideCarrusel } from "../carrusel";
 import { Sheet } from "@/components/ui";
@@ -40,6 +42,7 @@ export function MenuClient({
   items,
   slides,
   resaltados,
+  aniversario = false,
 }: {
   tenant: Tenant;
   items: MenuItem[];
@@ -47,6 +50,8 @@ export function MenuClient({
   slides: SlideCarrusel[];
   /** Productos de la promo del día activa: su tarjeta se resalta en la grilla. */
   resaltados: string[];
+  /** Aniversario (6/12): portada del evento, solo Cheeseburger, sin delivery. */
+  aniversario?: boolean;
 }) {
   const groups = useMemo(() => unirPromosConHamburguesas(groupByCategoria(items)), [items]);
   const addToCart = useCartStore((state) => state.add);
@@ -169,76 +174,88 @@ export function MenuClient({
       ) : (
         <PedidoEnCurso />
       )}
-      <section className="cm-hero" aria-label="Clicks Burger">
-        <div className="cm-hero-photo-wrap">
-          <Image
-            src="/img/crispy-clicks.png"
-            alt="Crispy Clicks con cheddar, bacon y cebolla crispy"
-            fill
-            sizes="(max-width: 700px) 100vw, 58vw"
-            priority
-            className="cm-hero-photo"
-          />
-          <span className="cm-photo-caption">Crispy Clicks</span>
-        </div>
-        <div className="cm-hero-shade" aria-hidden="true" />
-        <MascotasClicks className="cm-hero-duo" priority />
-        <div className="cm-hero-inner">
-          <div className="cm-hero-copy">
-            <p>Hechas para ese antojo.</p>
-            {/* Cada línea sube desde abajo de su propia máscara; "Clicks." se subraya. */}
-            <h1 aria-label="Hoy se come Clicks.">
-              <span className="cm-hero-line" aria-hidden="true">
-                <span>Hoy se come</span>
-              </span>
-              <span className="cm-hero-line" aria-hidden="true">
-                <span className="cm-hero-mark">
-                  Clicks.
-                  <Garabato
-                    tipo="rayos"
-                    x="calc(100% - 0.05em)"
-                    y="-4%"
-                    size="0.55em"
-                    rotar={-10}
-                    retraso={1.2}
-                  />
+      {aniversario ? (
+        <AniversarioHero
+          onPedir={() => {
+            choose(burgersIndex);
+            const cheese = groups[burgersIndex]?.items[0];
+            if (cheese) spotlight(cheese.id);
+          }}
+        />
+      ) : (
+        <section className="cm-hero" aria-label="Clicks Burger">
+          <div className="cm-hero-photo-wrap">
+            <Image
+              src="/img/crispy-clicks.png"
+              alt="Crispy Clicks con cheddar, bacon y cebolla crispy"
+              fill
+              sizes="(max-width: 700px) 100vw, 58vw"
+              priority
+              className="cm-hero-photo"
+            />
+            <span className="cm-photo-caption">Crispy Clicks</span>
+          </div>
+          <div className="cm-hero-shade" aria-hidden="true" />
+          <MascotasClicks className="cm-hero-duo" priority />
+          <div className="cm-hero-inner">
+            <div className="cm-hero-copy">
+              <p>Hechas para ese antojo.</p>
+              {/* Cada línea sube desde abajo de su propia máscara; "Clicks." se subraya. */}
+              <h1 aria-label="Hoy se come Clicks.">
+                <span className="cm-hero-line" aria-hidden="true">
+                  <span>Hoy se come</span>
                 </span>
-              </span>
-            </h1>
-            <div className="cm-hero-bottom">
-              <button type="button" onClick={() => choose(burgersIndex)} className="cm-hero-cta">
-                Elegí tu burger <ArrowDown size={19} className="cm-hero-cta-arrow" />
-              </button>
-              <span>
-                Simple, doble o triple.
-                <br />
-                Todas con papas.
-              </span>
+                <span className="cm-hero-line" aria-hidden="true">
+                  <span className="cm-hero-mark">
+                    Clicks.
+                    <Garabato
+                      tipo="rayos"
+                      x="calc(100% - 0.05em)"
+                      y="-4%"
+                      size="0.55em"
+                      rotar={-10}
+                      retraso={1.2}
+                    />
+                  </span>
+                </span>
+              </h1>
+              <div className="cm-hero-bottom">
+                <button type="button" onClick={() => choose(burgersIndex)} className="cm-hero-cta">
+                  Elegí tu burger <ArrowDown size={19} className="cm-hero-cta-arrow" />
+                </button>
+                <span>
+                  Simple, doble o triple.
+                  <br />
+                  Todas con papas.
+                </span>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
       <div className="cm-brand-strip" aria-hidden="true" />
-      <PromoCarousel
-        slides={slides}
-        onAdd={(item) =>
-          addToCart({
-            itemId: item.id,
-            nombre: item.nombre,
-            variante: null,
-            precio: item.precio ?? 0,
-          })
-        }
-        onShow={(item) => {
-          choose(
-            Math.max(
-              0,
-              groups.findIndex((group) => group.items.some((i) => i.id === item.id)),
-            ),
-          );
-          spotlight(item.id);
-        }}
-      />
+      {!aniversario && (
+        <PromoCarousel
+          slides={slides}
+          onAdd={(item) =>
+            addToCart({
+              itemId: item.id,
+              nombre: item.nombre,
+              variante: null,
+              precio: item.precio ?? 0,
+            })
+          }
+          onShow={(item) => {
+            choose(
+              Math.max(
+                0,
+                groups.findIndex((group) => group.items.some((i) => i.id === item.id)),
+              ),
+            );
+            spotlight(item.id);
+          }}
+        />
+      )}
       <nav
         ref={navRef}
         className="cm-category-nav"
@@ -326,11 +343,13 @@ export function MenuClient({
                       ) : null;
                     })()}
                     <span>
-                      {group.categoria.toLowerCase().includes("hamburgues")
-                        ? "Todas incluyen papas"
-                        : group.categoria.toLowerCase().includes("bebida")
-                          ? "Bien frías. Como tienen que estar."
-                          : "El acompañamiento también cuenta."}
+                      {aniversario
+                        ? "Con papas · Solo take away"
+                        : group.categoria.toLowerCase().includes("hamburgues")
+                          ? "Todas incluyen papas"
+                          : group.categoria.toLowerCase().includes("bebida")
+                            ? "Bien frías. Como tienen que estar."
+                            : "El acompañamiento también cuenta."}
                     </span>
                   </header>
                   <div className="cm-product-grid">
@@ -340,6 +359,8 @@ export function MenuClient({
                         item={item}
                         layout="compact"
                         resaltada={resaltados.includes(item.id)}
+                        etiqueta={aniversario ? "Promo aniversario · Solo hoy" : undefined}
+                        quitables={aniversario ? ANIVERSARIO.quitables : undefined}
                       />
                     ))}
                   </div>
@@ -354,7 +375,12 @@ export function MenuClient({
             )}
           </main>
           <aside className="cm-cart-aside" id="clicks-cart" aria-label="Resumen de tu pedido">
-            <CartPanel tenant={tenant} cerrado={!open} mostrador={mostrador.activo} />
+            <CartPanel
+              tenant={tenant}
+              cerrado={!open}
+              mostrador={mostrador.activo}
+              soloRetiro={aniversario}
+            />
           </aside>
         </div>
       </div>
@@ -411,7 +437,13 @@ export function MenuClient({
         title="Tu pedido"
         className="cm-cart-sheet"
       >
-        <CartPanel tenant={tenant} cerrado={!open} showTitle={false} mostrador={mostrador.activo} />
+        <CartPanel
+          tenant={tenant}
+          cerrado={!open}
+          showTitle={false}
+          mostrador={mostrador.activo}
+          soloRetiro={aniversario}
+        />
       </Sheet>
     </div>
   );

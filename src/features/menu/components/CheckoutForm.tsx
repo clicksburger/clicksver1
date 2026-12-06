@@ -219,6 +219,7 @@ export function CheckoutForm({
   attempt,
   onSubmitting,
   mostrador = false,
+  soloRetiro = false,
   onOtroPedido,
 }: {
   items: PedidoItem[];
@@ -228,6 +229,8 @@ export function CheckoutForm({
   onSubmitting: (saving: boolean) => void;
   /** Pedido cargado por la caja: entra directo, sin WhatsApp. */
   mostrador?: boolean;
+  /** Hoy no hay delivery (ej. aniversario): solo retiro o salón. */
+  soloRetiro?: boolean;
   /** Mostrador: cierra el comprobante para cargar el próximo pedido. */
   onOtroPedido?: () => void;
 }) {
@@ -243,7 +246,12 @@ export function CheckoutForm({
         pago: string;
       })
     : null;
-  const [tipo, setTipo] = useState<TipoEntrega>(previous?.tipo ?? "takeaway");
+  const [tipo, setTipo] = useState<TipoEntrega>(
+    soloRetiro && previous?.tipo === "delivery" ? "takeaway" : (previous?.tipo ?? "takeaway"),
+  );
+  const entregas = (mostrador ? ENTREGAS_MOSTRADOR : ENTREGAS_ONLINE).filter(
+    (option) => !soloRetiro || option.value !== "delivery",
+  );
   // Solo mostrador: canal del pedido y si ya se entregó fuera del sistema.
   const [canal, setCanal] = useState<CanalMostrador>("mostrador");
   const [yaEntregado, setYaEntregado] = useState(false);
@@ -616,8 +624,17 @@ export function CheckoutForm({
         </label>
         <fieldset className="border-t border-border pt-4">
           <legend className="mb-2 text-sm font-bold">Forma de entrega *</legend>
-          <div className={`grid gap-3 ${mostrador ? "grid-cols-3" : "grid-cols-2"}`}>
-            {(mostrador ? ENTREGAS_MOSTRADOR : ENTREGAS_ONLINE).map((option) => (
+          {soloRetiro && (
+            <p className="mb-2 text-xs text-muted">
+              {mostrador
+                ? "Hoy, por el aniversario, no hay envíos."
+                : "Hoy, por el aniversario, no hacemos envíos: retirás en el local."}
+            </p>
+          )}
+          <div
+            className={`grid gap-3 ${entregas.length === 3 ? "grid-cols-3" : entregas.length === 2 ? "grid-cols-2" : "grid-cols-1"}`}
+          >
+            {entregas.map((option) => (
               <label
                 key={option.value}
                 className={`flex cursor-pointer items-center gap-2 rounded-xl border p-3 text-sm ${tipo === option.value ? "border-primary bg-surface3" : "border-border"}`}
