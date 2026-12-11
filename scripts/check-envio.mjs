@@ -118,7 +118,7 @@ const transferencia = checkout.whatsappMessage(10, "Ana", "takeaway", items, {
   direccion: null,
   pago: "transferencia",
 });
-assert.match(transferencia, /Transferencia al alias CLICKSBURGER\. \(pendiente\)/);
+assert.match(transferencia, /Transferencia al alias CLICKSBURGER \(pendiente\)/);
 assert.match(transferencia, /Te mando el comprobante de la transferencia por acá\./);
 // Comprobante adjunto en el checkout: el mensaje lleva el link para abrirlo.
 const conComprobante = checkout.whatsappMessage(
